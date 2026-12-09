@@ -3,8 +3,8 @@
 #
 # Mia's AI Lab's single-Spark recipe builds this engine on every machine that
 # runs it (scripts/prepare.sh) and publishes no image of this build. This repo
-# builds exactly their prepare.sh Dockerfile, at their commit b956dba
-# (2026-11-18: TensorFold v1.2.7 with patches 0001-0005, NVIDIA FP4), once, in
+# builds exactly their prepare.sh Dockerfile, at their commit 4238157
+# (2026-11-30: TensorFold v1.2.7 with patches 0001-0013, NVIDIA FP4), once, in
 # CI, so the Spark AI Hub recipes pull it instead of compiling it on the
 # user's Spark:
 #   https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold
@@ -19,7 +19,7 @@
 # v1.2.7 release archive. Every download is checked against its SHA-256. The
 # only change from their Dockerfile: the patches are fetched from their repo
 # at the pinned commit instead of copied from a checkout. The tag
-# v1.2.7-93a2e93-8c6d4102b116 is the one their scripts/config.sh computes for
+# v1.2.7-93a2e93-2d53e041c157 is the one their scripts/config.sh computes for
 # this build (TensorFold commit + hash of the patches, Dockerfile and pins).
 #
 # No weights here: each Spark AI Hub recipe bakes its checkpoint in on top.
@@ -80,7 +80,7 @@ ARG TF_REF=93a2e93ecebff8aa52b88e58c5dd222516e69c5f
 RUN git init -q /tensorfold && cd /tensorfold && git remote add origin "${TF_REPO}" && \
     git fetch -q --depth 1 origin "${TF_REF}" && git checkout -q --detach FETCH_HEAD && \
     test "$(git rev-parse HEAD)" = "${TF_REF}"
-ARG MIA_REF=b956dba8a468f1cf376d60bbbd9b9ed51ff2f0a9
+ARG MIA_REF=4238157bcddc62d38cdab876be2eea94c8cca8aa
 RUN git init -q /mia && cd /mia && git remote add origin https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold.git && \
     git fetch -q --depth 1 origin "${MIA_REF}" && git checkout -q --detach FETCH_HEAD && \
     test "$(git rev-parse HEAD)" = "${MIA_REF}" && mkdir -p /opt/tf-patches && cp /mia/patches/*.patch /opt/tf-patches/
@@ -125,7 +125,7 @@ COPY --from=codecs /opt/codecs/pdfium/licenses /opt/tensorfold/share/doc/tensorf
 COPY --from=grammar /opt/tfrel/lib/libtfgrammar.so /opt/tensorfold/native/lib/libtfgrammar.so
 COPY --from=grammar /opt/tfrel/LICENSES /opt/tensorfold/share/doc/tensorfold/LICENSES-grammar
 RUN ln -s /opt/tensorfold/native/bin/tensorfold-native /usr/local/bin/tensorfold-native
-ARG PATCHES_HASH=8c6d4102b116
+ARG PATCHES_HASH=2d53e041c157
 LABEL tf.patches=${PATCHES_HASH} tf.kernels=embedded
 ENV HF_HOME=/root/.cache/huggingface CUDA_CACHE_PATH=/cache/nv \
     TENSORFOLD_LIBTURBOJPEG=/opt/tensorfold/lib/libturbojpeg.so.0 TENSORFOLD_LIBWEBP=/opt/tensorfold/lib/libwebpdecoder.so.3 \
